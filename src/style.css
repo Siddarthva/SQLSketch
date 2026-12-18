@@ -1,0 +1,296 @@
+@import "tailwindcss";
+@import "@xyflow/vue/style.css";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #000000;
+  --bg-group: rgba(4, 4, 6, 0.8);
+  --bg-surface: #050508;
+  --bg-elevated: #0a0a10;
+  --bg-hover: #11111a;
+  --border-hairline: #1a1a24;
+  --border-strong: #2a2a38;
+  --text-primary: #f5f5fa;
+  --text-secondary: #a0a0b6;
+  --text-muted: #84849c;
+
+  /* Surgical Neon Blue & Neon Purple Accents */
+  --neon-blue: #38bdf8;
+  --neon-blue-soft: #60a5fa;
+  --neon-blue-fg: #000000;
+  --neon-purple: #a855f7;
+  --neon-purple-text: #c084fc;
+  --accent-blue: #38bdf8;
+  --accent-purple: #c084fc;
+  --cta-bg: #7c3aed;
+  --cta-fg: #ffffff;
+
+  /* Semantic compatibility aliases */
+  --accent-1-1: #38bdf8;
+  --accent-1-n: #60a5fa;
+  --accent-n-m: #c084fc;
+  --accent-weak: #c084fc;
+  --accent-pk: #38bdf8;
+  --accent-primary: #38bdf8;
+  --accent-primary-fg: #000000;
+
+  /* Semantic error & warning exceptions only */
+  --accent-error: #f87171;
+  --accent-warning: #fbbf24;
+  --border-warning: rgba(251, 191, 36, 0.45);
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.14);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.14);
+
+  --grid-dot: #16161f;
+  --shadow-card: 0 0 0 1px rgba(26, 26, 36, 0.9);
+  --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.85);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #fafafc;
+  --bg-group: color-mix(in srgb, var(--bg-elevated) 38%, transparent);
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f1f6;
+  --bg-hover: #e6e6f0;
+  --border-hairline: #e2e2ec;
+  --border-strong: #b4b4c7;
+  --text-primary: #111118;
+  --text-secondary: #4e4e60;
+  --text-muted: #4e4e60;
+
+  --neon-blue: #1d4ed8;
+  --neon-blue-soft: #1d4ed8;
+  --neon-blue-fg: #ffffff;
+  --neon-purple: #6d28d9;
+  --neon-purple-text: #6d28d9;
+  --accent-blue: #1d4ed8;
+  --accent-purple: #6d28d9;
+  --cta-bg: #6d28d9;
+  --cta-fg: #ffffff;
+
+  --accent-1-1: #1d4ed8;
+  --accent-1-n: #1d4ed8;
+  --accent-n-m: #6d28d9;
+  --accent-weak: #6d28d9;
+  --accent-pk: #1d4ed8;
+  --accent-primary: #1d4ed8;
+  --accent-primary-fg: #ffffff;
+
+  --accent-error: #b91c1c;
+  --accent-warning: #92400e;
+  --border-warning: rgba(146, 64, 14, 0.35);
+  --danger: #b91c1c;
+  --danger-bg: rgba(185, 28, 28, 0.1);
+  --warning: #92400e;
+  --warning-bg: rgba(146, 64, 14, 0.1);
+
+  --grid-dot: #d6d6e2;
+  --shadow-card: 0 3px 12px rgba(17, 17, 24, 0.08);
+  --shadow-elevated: 0 10px 28px rgba(17, 17, 24, 0.1);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vue-flow__controls {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+}
+
+.vue-flow__controls-button {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-hairline);
+  fill: currentColor;
+}
+
+.vue-flow__controls-button:hover {
+  background-color: var(--bg-hover);
+}
+
+.vue-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.vue-flow__minimap {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Keep interactive edge label pills above elevated SVG edge hit-paths */
+.vue-flow__edgelabel-renderer {
+  z-index: 1002;
+}
+
+/* Handles positioned 12px outside card edges with >= 28px hit target */
+.forge-handle {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: var(--neon-blue);
+  border: 2px solid var(--bg-surface);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.28;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.vue-flow__handle-top.forge-handle {
+  top: -12px;
+}
+
+.vue-flow__handle-right.forge-handle {
+  right: -12px;
+}
+
+.vue-flow__handle-bottom.forge-handle {
+  bottom: -12px;
+}
+
+.vue-flow__handle-left.forge-handle {
+  left: -12px;
+}
+
+.forge-link-active .forge-handle,
+.forge-entity-group:hover .forge-handle,
+.forge-entity-group.is-selected .forge-handle {
+  opacity: 1;
+}
+
+.forge-handle::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+}
+
+@media (pointer: coarse) {
+  .forge-handle {
+    width: 24px;
+    height: 24px;
+    border-width: 3px;
+    opacity: 0.85;
+  }
+
+  .forge-handle::after {
+    inset: -4px;
+  }
+}
+
+/* Domain Group 8-point Resize Controls */
+.forge-group-node:hover:not(.is-selected) {
+  border-color: var(--accent-purple) !important;
+}
+
+.forge-group-resize-line {
+  opacity: 0;
+  border-color: var(--accent-blue);
+  transition: opacity 140ms ease;
+}
+
+.forge-group-resize-line::after {
+  content: "";
+  position: absolute;
+}
+
+.forge-group-resize-line.top::after,
+.forge-group-resize-line.bottom::after {
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+}
+
+.forge-group-resize-line.left::after,
+.forge-group-resize-line.right::after {
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  right: -12px;
+}
+
+.forge-group-resize-handle {
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--accent-blue);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.forge-group-resize-handle::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+.forge-group-node:hover .forge-group-resize-line,
+.forge-group-node.is-selected .forge-group-resize-line,
+.forge-group-node:focus-within .forge-group-resize-line {
+  opacity: 0.45;
+}
+
+.forge-group-node:hover .forge-group-resize-handle,
+.forge-group-node.is-selected .forge-group-resize-handle,
+.forge-group-node:focus-within .forge-group-resize-handle {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .forge-group-resize-handle {
+    width: 18px;
+    height: 18px;
+    opacity: 0.9;
+  }
+
+  .forge-group-resize-handle::after {
+    inset: -5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-handle,
+  .forge-group-resize-handle,
+  .forge-group-resize-line {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

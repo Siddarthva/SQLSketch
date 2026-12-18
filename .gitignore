@@ -1,0 +1,46 @@
+# Dependencies and package-manager logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Build, Vite, PWA, and TypeScript outputs
+dist/
+dist-ssr/
+dev-dist/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Environment files and local secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Test and coverage artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Editor and operating-system files
+.vscode/*
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Local scratch files
+*.local
+*.tmp
+tmp/

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <title>ForgeER</title>
+  <rect width="128" height="128" rx="28" fill="#0B0E14" />
+  <rect x="8" y="8" width="112" height="112" rx="22" stroke="#242E42" stroke-width="3" />
+  <rect x="22" y="28" width="36" height="26" rx="6" fill="#161D2C" stroke="#22D3EE" stroke-width="4" />
+  <rect x="70" y="74" width="36" height="26" rx="6" fill="#161D2C" stroke="#A78BFA" stroke-width="4" />
+  <path d="M58 41 H88 V74" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="88" cy="41" r="6" fill="#0B0E14" stroke="#FBBF24" stroke-width="4" />
+</svg>
