@@ -4,7 +4,7 @@
 
 <img src="public/icons/icon.svg" alt="ForgeER Logo" width="56" height="56" />
 
-# ForgeER
+# SQLSketch
 
 **A minimal, local-first ER schema designer and SQL studio.**
 
