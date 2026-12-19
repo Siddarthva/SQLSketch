@@ -90,11 +90,6 @@ function cancelRename() {
   isRenaming.value = false
 }
 
-function handleProjectSelect(event: Event) {
-  const select = event.target as HTMLSelectElement
-  store.switchProject(select.value)
-}
-
 function triggerAutoLayout() {
   void store.runAutoLayout(store.layoutDirection).then(() => emit('fitView'))
 }
@@ -146,34 +141,13 @@ onUnmounted(() => {
         >
           <Database class="h-3.5 w-3.5" aria-hidden="true" />
         </div>
-        <span class="text-sm font-bold tracking-tight">ForgeER</span>
+        <span class="text-sm font-bold tracking-tight">SQLSketch</span>
       </div>
 
       <div class="h-4 w-px shrink-0" style="background-color: var(--border-hairline)" aria-hidden="true" />
 
       <div class="flex min-w-0 items-center gap-1.5">
-        <label for="project-switcher" class="sr-only">Active project</label>
-        <template v-if="!isRenaming">
-          <select
-            id="project-switcher"
-            :value="store.activeProject.id"
-            class="h-7 max-w-44 truncate rounded-lg border px-2 text-xs font-medium focus:outline-2"
-            style="
-              background-color: var(--bg-elevated);
-              border-color: var(--border-hairline);
-              color: var(--text-primary);
-              outline-color: var(--accent-blue);
-            "
-            aria-label="Active project"
-            @change="handleProjectSelect"
-          >
-            <option v-for="proj in store.projects" :key="proj.id" :value="proj.id">
-              {{ proj.name }}
-            </option>
-          </select>
-        </template>
-
-        <form v-else class="flex items-center gap-1" @submit.prevent="commitRename">
+        <form v-if="isRenaming" class="flex items-center gap-1" @submit.prevent="commitRename">
           <input
             v-model="renameDraft"
             type="text"
@@ -657,7 +631,7 @@ onUnmounted(() => {
             @click="isMoreMenuOpen = false; emit('openAbout')"
           >
             <Info class="h-3.5 w-3.5" aria-hidden="true" />
-            <span>About ForgeER</span>
+            <span>About SQLSketch</span>
           </button>
         </div>
       </div>

@@ -1,9 +1,10 @@
-<div align="center">
+# SQLSketch
 
-<br />
+**SQLSketch** is a zero-backend, local-first visual ER diagram designer and multi-dialect SQL studio built with Vue 3, TypeScript, Pinia, Tailwind CSS v4, and `@xyflow/vue`. Everything runs locally in the browser with no backend, no accounts, and no telemetry.
 
-<img src="public/icons/icon.svg" alt="ForgeER Logo" width="56" height="56" />
+## Features
 
+<<<<<<< HEAD
 # SQLSketch
 
 **A minimal, local-first ER schema designer and SQL studio.**
@@ -73,147 +74,95 @@ ForgeER is designed to stay visually quiet so schema structure remains the focal
 Both dark and light themes avoid mid-transition color interpolation on interactive controls and respect `prefers-reduced-motion`.
 
 ---
+=======
+- **Unified Table-Card ER Canvas:** Create strong and weak tables, columns, primary/partial/candidate keys, secondary indexes, auto-generated singular `snake_case` foreign keys, and derived `M:N` junction table preview cards.
+- **Direct On-Canvas Editing:** Rename tables and columns inline, pick SQL types with length/precision, toggle `PK`/`NN`/`UQ`/`IDX` directly on rows, add columns with shorthand syntax (`email varchar(255) unique not null`), and use the floating mini-toolbar or scoped right-click menus.
+- **Smooth Navigation & Linking:** Single `48px` top bar with `Move` (`H`), `Select` (`V`), and `Link` (`C`) modes, scroll-wheel zoom, `Space`/middle-drag pan, double-click table creation, whole-card handle drops, floating edge popovers, and `@dagrejs/dagre` auto-layout (`L`).
+- **8-Point Resizable Domain Groups:** Dashed layout/SQL-section frames with 8-point resize handles, numeric Inspector `Width`/`Height` controls, enclosed-card clamping, and automatic expansion.
+- **Templates & Blank Canvas:** Start from **Blank Canvas** or 5 curated templates (**E-Commerce Orders**, **Blog Platform**, **University Enrollment**, **Hospital / Clinic**, **SaaS Multi-Tenant**).
+- **Live Validation Engine:** Real-time **Domain**, **Key / Uniqueness**, **Entity Integrity**, and **Referential Integrity** diagnostics with on-card markers linked to the Rules panel.
+- **Multi-Dialect SQL Studio:** Generate formatted DDL, Per-Table SQL, `ALTER` constraints, live Schema Diff migrations, and DML for **PostgreSQL**, **MySQL**, and **SQLite**, with plain-English **Explain this SQL line** cross-highlighting.
+- **Interactive Academy (`TutorialView`):** Lazy-loaded walkthrough covering the Studio interface, build flow, live Connection Playground, constraint toggles, real compiler SQL preview, and shortcuts.
+- **Exports & Offline PWA:** Export `.sql`, vector `.svg`, `.png`, `.sqlsketch.json`, or Markdown data dictionary. Installable offline-ready PWA with strict CSP (`connect-src 'self'`).
+- **AMOLED Dark & Light Themes:** True `#000000` AMOLED dark default and crisp light mode with instant theme switching and `prefers-reduced-motion` support.
+>>>>>>> 55f404d (Update)
 
 ## Quick Start
 
-**Prerequisites:** Node.js `>= 22.12` and npm.
+**Requirements:** Node.js `>= 22.12.0` and npm.
 
 ```bash
-# 1. Clone the repository
-git clone [https://github.com/](https://github.com/)<your-username>/DBMSVIZ.git
-cd DBMSVIZ
-
-# 2. Install dependencies
 npm install
-
-# 3. Start the local dev server
 npm run dev
 ```
 
-### Production Build & Preview
+Open the local URL printed by Vite (default `http://localhost:5173`).
+
+## Scripts
+
+| Command             | Description                                               |
+| :------------------ | :-------------------------------------------------------- |
+| `npm run dev`       | Start Vite development server                             |
+| `npm run build`     | Build production bundle and PWA service worker to `dist/` |
+| `npm run preview`   | Preview the built `dist/` bundle locally                  |
+| `npm run typecheck` | Run TypeScript checking (`vue-tsc --noEmit`)              |
+| `npm run lint`      | Run Biome formatter and linter checks (`biome check .`)   |
+| `npm run format`    | Format source files with Biome                            |
+
+## Build & Deployment
+
+Build for standard root hosting (`/`):
 
 ```bash
 npm run build
-npm run preview -- --host 127.0.0.1 --port 4173
 ```
 
-### Subpath Deployment (GitHub Pages)
+Serve the static contents of `dist/` on any static host (GitHub Pages, Cloudflare Pages, Netlify, Nginx, S3).
 
-`vite.config.ts` supports custom base paths through `VITE_BASE_PATH` (defaulting to `'/'`):
+For subpath hosting (for example `/DBMSVIZ/`), set `VITE_BASE_PATH` at build time:
 
 ```bash
 VITE_BASE_PATH=/DBMSVIZ/ npm run build
 ```
 
-Manifest icons, `start_url`, `scope`, and static asset URLs rewrite cleanly under the configured subpath.
+On Windows PowerShell:
 
----
+```powershell
+$env:VITE_BASE_PATH="/DBMSVIZ/"; npm run build
+```
 
-## Architecture
+## Browser Support
 
-ForgeER enforces a **single-source-of-truth** rule: visual nodes never drive SQL directly. A normalized JSON `SchemaGraph` stored in Pinia feeds the canvas projection, validation engine, and exports simultaneously.
+Modern evergreen desktop and mobile browsers supporting ES2022, CSS Custom Properties, and Service Workers: Chrome/Edge, Firefox, and Safari (latest 2 versions).
+
+## Privacy
+
+SQLSketch runs 100% client-side with zero backend, zero accounts, zero analytics, and zero telemetry. It ships with a strict Content Security Policy (`connect-src 'self'`). All schemas stay in browser `localStorage` unless you export them manually.
+
+## Folder Map
 
 ```text
-DBMSVIZ/
-├── .github/workflows/ci.yml      # Typecheck, lint, unit tests, build & Pages deploy
-├── e2e/
-│   ├── helpers/axe.ts            # axe-core WCAG 2.2 AA audit helper
-│   └── smoke.spec.ts             # Dark, light & About dialog E2E checks
-├── public/icons/                 # SVG & maskable PWA app icons
+.
+├── index.html          # Entry HTML, CSP header, theme-color (#000000)
+├── package.json        # Dependencies and build/quality scripts
+├── package-lock.json   # Locked dependency versions
+├── public/icons/       # Favicon and PWA manifest icons
 ├── src/
-│   ├── core/
-│   │   ├── types/schema.ts       # Canonical SchemaGraph data contracts
-│   │   └── templates/            # Bundled starter schemas
-│   ├── stores/schemaStore.ts     # Pinia state & localStorage persistence
-│   ├── components/
-│   │   ├── StudioHeader.vue      # Top workspace controls & theme toggle
-│   │   ├── CanvasWorkspace.vue   # @xyflow/vue canvas shell
-│   │   └── AboutDialog.vue       # Local-first privacy notice
-│   ├── style.css                 # Tailwind v4 @theme design tokens
-│   ├── App.vue
-│   └── main.ts
-├── DEPENDENCIES.md               # Verified packages, versions & licenses
-├── biome.json                    # Formatting & lint rules
-├── playwright.config.ts
-├── vitest.config.ts
-└── vite.config.ts                # Vite + Tailwind v4 + PWA plugin config
+│   ├── App.vue         # Root shell (Studio <-> lazy TutorialView)
+│   ├── main.ts         # Vue + Pinia entry point
+│   ├── style.css       # Tailwind CSS v4 + AMOLED dark & light tokens
+│   ├── components/     # Header, canvas nodes/edges, right-rail panels, tutorial chapters
+│   ├── composables/    # Keyboard shortcut handling
+│   ├── core/           # Pure schema types, templates, projection, layout, validator, SQL compiler
+│   ├── stores/         # Pinia workspace store, undo/redo, localStorage persistence
+│   ├── utils/          # SVG/PNG export, lazy SQL highlighter, view transitions
+│   └── views/          # Lazy-loaded Interactive Academy view
+├── biome.json          # Formatter and linter config
+├── tsconfig.json       # App TypeScript config
+├── tsconfig.node.json  # Build config TypeScript settings
+└── vite.config.ts      # Vite, Tailwind CSS v4, and PWA config
 ```
 
----
+## License
 
-## Tech Stack
-
-| Layer             | Technology                                                           |
-| :---------------- | :------------------------------------------------------------------- |
-| Framework         | Vue 3 (`>= 3.5.27`), TypeScript `5.9.3` (pinned `< 7` for `vue-tsc`) |
-| Build & Styling   | Vite, Tailwind CSS v4 (`@tailwindcss/vite`)                          |
-| Canvas & Icons    | `@xyflow/vue` `2.1.0`, `@lucide/vue`                                 |
-| State & Motion    | Pinia, `motion-v`                                                    |
-| Offline / PWA     | `vite-plugin-pwa` (Workbox precache)                                 |
-| Quality & Testing | Biome, Vitest, Playwright, `axe-core`                                |
-
-Every dependency and its license is tracked in [`DEPENDENCIES.md`](./DEPENDENCIES.md).
-
----
-
-## Quality & Verification
-
-Run the full local check suite before opening a pull request:
-
-```bash
-npm run typecheck   # vue-tsc --noEmit
-npm run lint        # biome check .
-npm run test        # Vitest unit tests
-npm run build       # Production Vite + PWA bundle
-npm run test:e2e    # Playwright + axe-core WCAG 2.2 AA checks
-```
-
-**Baseline verification posture:**
-
-- **Zero-error static checks:** Type checking and Biome formatting/linting run in CI.
-- **Accessibility:** `axe-core` verifies WCAG 2.0/2.1/2.2 A & AA rules across both dark and light themes with zero violations in smoke tests.
-- **CSP compliance:** Strict Content Security Policy tested under `npm run preview` with zero console or page errors.
-
----
-
-## Privacy & Architecture
-
-- **No backend services** — works statically from GitHub Pages or Cloudflare Pages.
-- **No analytics or tracking** — zero external telemetry SDKs.
-- **Strict CSP** — `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self' blob:`, `connect-src 'self'`, `object-src 'none'`.
-- **OSI-friendly dependency gate** — new packages require version and license verification in [`DEPENDENCIES.md`](./DEPENDENCIES.md) before installation.
-
----
-
-## Roadmap
-
-Planned free, browser-only expansions for future milestones:
-
-- [ ] Multi-dialect SQL studio (PostgreSQL, MySQL, SQLite) with `sql-formatter`, `shiki` highlighting, and line-to-node explanations
-- [ ] In-browser WASM database sandbox (`@electric-sql/pglite` for PostgreSQL, `sql.js` for SQLite)
-- [ ] Real SQL reverse engineering via `node-sql-parser` (including `ALTER TABLE ... ADD CONSTRAINT`)
-- [ ] Schema diff & destructive-change `ALTER TABLE` migration generator
-- [ ] Interop import/export for DBML (`@dbml/core`), Mermaid `erDiagram`, Prisma, Drizzle, TypeScript, Zod, and JSON Schema
-- [ ] IndexedDB version history snapshots & FK-aware seed generation (`@faker-js/faker`)
-- [ ] Peer-to-peer live collaboration via `yjs` + `y-webrtc` (URL-hash rooms with local-only fallback)
-- [ ] Expanded community template library & print-ready PDF data dictionaries
-
----
-
-## Contributing
-
-1. Fork the repository and create a feature branch.
-2. Log any new dependency (with version and open-source license) in [`DEPENDENCIES.md`](./DEPENDENCIES.md).
-3. Ensure `typecheck`, `lint`, `test`, `build`, and `test:e2e` all pass before submitting a PR.
-
----
-
-<div align="center">
-
-<br />
-
-<sub>Built for clean schemas, quiet interfaces, and zero-backend workflows.</sub>
-
-<br />
-
-</div>
+**Proprietary — All Rights Reserved.** See [LICENSE](LICENSE).

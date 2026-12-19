@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, CheckCircle2, Sparkles } from '@lucide/vue'
+import { AlertTriangle, CheckCircle2 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { compileSchemaToSql } from '@/core/sqlCompiler'
 import { getStarterTemplate } from '@/core/templates/starterTemplates'
@@ -76,7 +76,7 @@ const shortcutGroups = ['Modes', 'Create', 'Edit', 'View'] as const
         Keys &amp; the 4 relational constraints
       </h2>
       <p class="mt-2 text-sm leading-relaxed" style="color: var(--text-secondary)">
-        Toggle each card between Valid and Violation to see the exact rule ForgeER checks in the Rules tab.
+        Toggle each card between Valid and Violation to see the exact rule SQLSketch checks in the Rules tab.
       </p>
     </div>
 

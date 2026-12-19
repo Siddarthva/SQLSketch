@@ -491,13 +491,15 @@ onSelectionChange(({ nodes: selNodes, edges: selEdges }) => {
 })
 
 function handleCanvasDragOver(event: DragEvent) {
-  if (!event.dataTransfer?.types.includes('application/x-forgeer-shape')) return
+  if (!event.dataTransfer?.types.includes('application/x-sqlsketch-shape')) return
   event.preventDefault()
   event.dataTransfer.dropEffect = 'copy'
 }
 
 function handleCanvasDrop(event: DragEvent) {
-  const kind = event.dataTransfer?.getData('application/x-forgeer-shape') as PaletteElementKind | ''
+  const kind = event.dataTransfer?.getData('application/x-sqlsketch-shape') as
+    | PaletteElementKind
+    | ''
   if (!kind) return
   event.preventDefault()
   const position = screenToFlowPosition({ x: event.clientX, y: event.clientY })
@@ -625,7 +627,7 @@ function miniMapNodeStrokeColor(node: InternalNode): string {
   if (node.selected) {
     return store.theme === 'dark' ? '#F5F5FA' : '#111118'
   }
-  return store.theme === 'dark' ? '#1A1A24' : '#E2E2EC'
+  return store.theme === 'dark' ? '#171722' : '#E2E2EC'
 }
 
 const alignmentOverlayLines = computed(() => {

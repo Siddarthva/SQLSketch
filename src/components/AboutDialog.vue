@@ -61,7 +61,7 @@ onUnmounted(() => {
           </div>
           <div>
             <h2 id="about-dialog-title" class="text-lg font-semibold">
-              ForgeER <span class="text-xs font-mono" style="color: var(--text-secondary)">Spec v2</span>
+              SQLSketch <span class="text-xs font-mono" style="color: var(--text-secondary)">Spec v2</span>
             </h2>
             <p class="text-xs" style="color: var(--text-secondary)">
               Visual ER Diagram Designer &amp; Live SQL Studio
@@ -98,7 +98,7 @@ onUnmounted(() => {
           <span>Your data never leaves your browser</span>
         </div>
         <p class="mt-2 text-sm leading-relaxed" style="color: var(--text-secondary)">
-          ForgeER runs 100% locally with zero backend, zero accounts, zero analytics, and zero
+          SQLSketch runs 100% locally with zero backend, zero accounts, zero analytics, and zero
           telemetry. Projects autosave directly to your browser&apos;s local storage.
         </p>
       </div>

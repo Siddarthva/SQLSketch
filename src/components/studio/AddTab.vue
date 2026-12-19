@@ -28,7 +28,7 @@ const store = useSchemaStore()
 function startDrag(event: DragEvent, kind: PaletteElementKind) {
   if (!event.dataTransfer) return
   event.dataTransfer.effectAllowed = 'copy'
-  event.dataTransfer.setData('application/x-forgeer-shape', kind)
+  event.dataTransfer.setData('application/x-sqlsketch-shape', kind)
 }
 
 function selectedOrFirstEntityId(): string | undefined {

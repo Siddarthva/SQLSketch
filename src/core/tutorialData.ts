@@ -55,7 +55,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
 export const CONTROL_MAP_ZONES: ControlMapZone[] = [
   {
     id: 'brand-project',
-    name: 'ForgeER Brand & Schema Dropdown',
+    name: 'SQLSketch Brand & Schema Dropdown',
     shortLabel: 'E-Commerce Orders',
     category: 'top-bar',
     whenToUse: 'Switch instantaneously between saved local projects in your browser workspace.',
@@ -79,7 +79,7 @@ export const CONTROL_MAP_ZONES: ControlMapZone[] = [
     category: 'top-bar',
     whenToUse:
       'Confirm your edits are persisted locally in browser storage with zero cloud upload.',
-    proTip: 'ForgeER has zero backend — your schemas never leave your device.',
+    proTip: 'SQLSketch has zero backend — your schemas never leave your device.',
     area: 'header-left',
   },
   {

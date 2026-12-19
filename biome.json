@@ -4,7 +4,7 @@
     "enabled": false
   },
   "files": {
-    "includes": ["**", "!dist", "!node_modules", "!dev-dist", "!playwright-report", "!test-results"]
+    "includes": ["**", "!dist", "!node_modules", "!dev-dist"]
   },
   "formatter": {
     "enabled": true,

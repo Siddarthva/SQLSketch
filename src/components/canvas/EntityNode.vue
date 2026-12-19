@@ -321,13 +321,13 @@ function handleAttrDragStart(event: DragEvent, row: ProjectedAttributeRow) {
   if (props.data.isDerivedTablePreview || row.isVirtualFk || !event.dataTransfer) return
   event.dataTransfer.effectAllowed = 'move'
   event.dataTransfer.setData(
-    'application/x-forgeer-attr',
+    'application/x-sqlsketch-attr',
     JSON.stringify({ attrId: row.id, entityId: props.data.entity.id }),
   )
 }
 
 function parseDragPayload(event: DragEvent): { attrId: string; entityId: string } | null {
-  const raw = event.dataTransfer?.getData('application/x-forgeer-attr')
+  const raw = event.dataTransfer?.getData('application/x-sqlsketch-attr')
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as Partial<{ attrId: string; entityId: string }>
@@ -342,7 +342,7 @@ function parseDragPayload(event: DragEvent): { attrId: string; entityId: string 
 
 function handleCardDragOver(event: DragEvent) {
   if (props.data.isDerivedTablePreview) return
-  if (!event.dataTransfer?.types.includes('application/x-forgeer-attr')) return
+  if (!event.dataTransfer?.types.includes('application/x-sqlsketch-attr')) return
   event.preventDefault()
   event.dataTransfer.dropEffect = 'move'
   isDragOverMove.value = true
@@ -366,7 +366,7 @@ function handleCardDrop(event: DragEvent) {
 
 function handleRowDragOver(event: DragEvent, row: ProjectedAttributeRow) {
   if (props.data.isDerivedTablePreview || row.isVirtualFk) return
-  if (!event.dataTransfer?.types.includes('application/x-forgeer-attr')) return
+  if (!event.dataTransfer?.types.includes('application/x-sqlsketch-attr')) return
   event.preventDefault()
   event.dataTransfer.dropEffect = 'move'
   dragOverRowId.value = row.id
@@ -642,7 +642,7 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
           :key="row.id"
           data-attr-row="true"
           :draggable="!data.isDerivedTablePreview && !row.isVirtualFk && editingAttrId !== row.id"
-          class="group/row nodrag relative flex w-full items-center justify-between gap-1.5 px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+          class="group/row nodrag relative flex min-h-7 w-full items-center justify-between gap-1.5 px-2 py-0.5 text-left text-xs hover:bg-[var(--bg-hover)]"
           :style="{
             backgroundColor:
               data.highlightedColumnId === row.id
@@ -673,14 +673,14 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
             <button
               v-if="row.isPrimaryKey"
               type="button"
-              class="nodrag nopan shrink-0 rounded border px-1 font-mono text-[9.5px] font-bold"
+              class="nodrag nopan inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded border px-1 font-mono text-[9.5px] font-bold"
               style="
                 background-color: var(--bg-elevated);
                 border-color: var(--accent-blue);
                 color: var(--accent-blue);
               "
               title="Toggle Primary Key"
-              :aria-label="`Toggle Primary Key for ${row.name}`"
+              :aria-label="`PK — Toggle Primary Key for ${row.name}`"
               @click.stop="handleToggleFlag(row, 'pk')"
             >
               PK
@@ -730,7 +730,7 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
             <button
               v-else
               type="button"
-              class="nodrag nopan min-w-0 truncate text-left font-mono font-medium"
+              class="nodrag nopan inline-flex min-h-6 min-w-6 items-center truncate text-left font-mono font-medium"
               :class="{
                 'underline decoration-solid': row.isPrimaryKey,
                 'underline decoration-dashed': row.isPartialKey,
@@ -750,7 +750,7 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
             <template v-if="!data.isDerivedTablePreview && !row.isVirtualFk">
               <button
                 type="button"
-                class="nodrag nopan rounded border px-1 font-mono text-[8.5px] font-semibold transition-opacity"
+                class="nodrag nopan inline-flex h-6 min-w-6 items-center justify-center rounded border px-1 font-mono text-[8.5px] font-semibold transition-opacity"
                 :class="
                   !row.isNullable
                     ? 'opacity-100'
@@ -761,14 +761,14 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
                   color: !row.isNullable ? 'var(--accent-blue)' : 'var(--text-muted)',
                 }"
                 title="Toggle NOT NULL"
-                :aria-label="`Toggle NOT NULL for ${row.name}`"
+                :aria-label="`NN — Toggle NOT NULL for ${row.name}`"
                 @click.stop="handleToggleFlag(row, 'nn')"
               >
                 NN
               </button>
               <button
                 type="button"
-                class="nodrag nopan rounded border px-1 font-mono text-[8.5px] font-semibold transition-opacity"
+                class="nodrag nopan inline-flex h-6 min-w-6 items-center justify-center rounded border px-1 font-mono text-[8.5px] font-semibold transition-opacity"
                 :class="
                   row.isUnique
                     ? 'opacity-100'
@@ -779,7 +779,7 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
                   color: row.isUnique ? 'var(--accent-purple)' : 'var(--text-muted)',
                 }"
                 title="Toggle UNIQUE"
-                :aria-label="`Toggle UNIQUE for ${row.name}`"
+                :aria-label="`UQ — Toggle UNIQUE for ${row.name}`"
                 @click.stop="handleToggleFlag(row, 'uq')"
               >
                 UQ
@@ -787,10 +787,10 @@ function handleRowDrop(event: DragEvent, targetRow: ProjectedAttributeRow) {
               <button
                 v-if="row.isIndexed"
                 type="button"
-                class="nodrag nopan rounded border px-1 font-mono text-[8.5px] font-semibold"
+                class="nodrag nopan inline-flex h-6 min-w-6 items-center justify-center rounded border px-1 font-mono text-[8.5px] font-semibold"
                 style="border-color: var(--accent-blue); color: var(--accent-blue)"
                 title="Toggle INDEX"
-                :aria-label="`Toggle INDEX for ${row.name}`"
+                :aria-label="`IDX — Toggle INDEX for ${row.name}`"
                 @click.stop="handleToggleFlag(row, 'idx')"
               >
                 IDX

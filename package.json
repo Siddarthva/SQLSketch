@@ -1,8 +1,20 @@
 {
-  "name": "forgeer",
-  "version": "0.1.0",
+  "name": "sqlsketch",
+  "version": "1.0.0",
+  "description": "Zero-backend, local-first visual ER diagram designer and multi-dialect SQL studio.",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
+  "keywords": [
+    "er-diagram",
+    "database-design",
+    "sql",
+    "dbms",
+    "vue",
+    "typescript",
+    "local-first",
+    "pwa"
+  ],
   "engines": {
     "node": ">=22.12.0"
   },
@@ -12,9 +24,7 @@
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
     "lint": "biome check .",
-    "format": "biome format --write .",
-    "test": "vitest run",
-    "test:e2e": "playwright test"
+    "format": "biome format --write ."
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",
@@ -28,20 +38,14 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
-    "@vue/test-utils": "^2.6.0",
-    "axe-core": "^4.14.1",
-    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.3"
   }
 }

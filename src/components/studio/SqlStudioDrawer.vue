@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertTriangle,
-  Camera,
-  Check,
-  Copy,
-  Download,
-  FileCode2,
-  Sparkles,
-  Upload,
-  X,
-} from '@lucide/vue'
+import { AlertTriangle, Camera, Check, Copy, Download, FileCode2, Upload, X } from '@lucide/vue'
 import { Motion } from 'motion-v'
 import { computed, ref, watch } from 'vue'
 import {
@@ -229,7 +219,7 @@ function downloadSql() {
 function downloadJson() {
   const slug = store.activeProject.name.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'schema'
   downloadTextFile(
-    `${slug}.forgeer.json`,
+    `${slug}.sqlsketch.json`,
     JSON.stringify(store.activeProject, null, 2),
     'application/json',
   )
@@ -250,7 +240,7 @@ function handleJsonImport(event: Event) {
     try {
       const parsed = JSON.parse(String(reader.result)) as SchemaGraph
       if (parsed.schemaVersion !== SCHEMA_VERSION || !Array.isArray(parsed.entities)) {
-        importError.value = 'Invalid ForgeER v2 JSON file.'
+        importError.value = 'Invalid SQLSketch v2 JSON file.'
         return
       }
       store.importGraphAsNewProject(normalizeSchemaGraph(parsed))
@@ -545,7 +535,7 @@ function focusTableOnCanvas(entityId?: string) {
             @click="downloadJson"
           >
             <Download class="h-3.5 w-3.5" aria-hidden="true" />
-            Export .forgeer.json
+            Export .sqlsketch.json
           </button>
           <button
             type="button"
@@ -561,7 +551,7 @@ function focusTableOnCanvas(entityId?: string) {
             style="background-color: var(--bg-elevated); border-color: var(--border-hairline)"
           >
             <Upload class="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Import .forgeer.json</span>
+            <span>Import .sqlsketch.json</span>
             <input type="file" accept=".json,application/json" class="sr-only" @change="handleJsonImport" />
           </label>
           <span v-if="importError" class="text-xs" style="color: var(--danger)">{{ importError }}</span>

@@ -43,7 +43,8 @@ import {
 } from '@/core/types/schema'
 import { runViewTransition } from '@/utils/viewTransition'
 
-export const WORKSPACE_STORAGE_KEY = 'forgeer.workspace.v2'
+export const WORKSPACE_STORAGE_KEY = 'sqlsketch.workspace.v2'
+const LEGACY_WORKSPACE_STORAGE_KEY = 'forgeer.workspace.v2'
 const MAX_HISTORY = 50
 const MAX_CHANGE_EVENTS = 120
 
@@ -132,7 +133,9 @@ function loadInitialWorkspace(): WorkspaceState {
     return createDefaultWorkspace()
   }
   try {
-    const raw = window.localStorage.getItem(WORKSPACE_STORAGE_KEY)
+    const raw =
+      window.localStorage.getItem(WORKSPACE_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_WORKSPACE_STORAGE_KEY)
     if (!raw) return createDefaultWorkspace()
     const parsed: unknown = JSON.parse(raw)
     if (isValidWorkspace(parsed)) {

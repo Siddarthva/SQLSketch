@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/icon-maskable.svg'],
       manifest: {
-        name: 'ForgeER — Visual ER Designer & Live SQL Studio',
-        short_name: 'ForgeER',
+        name: 'SQLSketch — Visual ER Designer & Live SQL Studio',
+        short_name: 'SQLSketch',
         description: 'Zero-backend, local-first visual ER diagram designer and live SQL studio.',
         theme_color: '#000000',
         background_color: '#000000',

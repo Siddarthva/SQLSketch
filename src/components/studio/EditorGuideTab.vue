@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Layers,
-  Link2,
-  Sparkles,
-  Table2,
-} from '@lucide/vue'
+import { AlertTriangle, ArrowRight, CheckCircle2, Layers, Link2, Table2 } from '@lucide/vue'
 import { useSchemaStore } from '@/stores/schemaStore'
 
 const store = useSchemaStore()

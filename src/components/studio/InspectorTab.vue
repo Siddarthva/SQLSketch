@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Copy, Plus, Sparkles, Trash2 } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import {
   type AttributeDef,
@@ -603,13 +603,13 @@ function updateAttrEnumText(attr: AttributeDef, raw: string) {
             <span class="font-semibold" style="color: var(--text-secondary)">Data Type</span>
             <input
               :value="ctx.attr.dataType"
-              list="forgeer-type-presets"
+              list="sqlsketch-type-presets"
               type="text"
               class="mt-1 w-full rounded-lg border px-2 py-1.5 font-mono text-xs"
               style="background-color: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary)"
               @change="ctx.relId ? store.updateRelationshipAttribute(ctx.relId, ctx.attr.id, { dataType: ($event.target as HTMLInputElement).value }) : store.updateAttribute(ctx.attr.id, { dataType: ($event.target as HTMLInputElement).value })"
             />
-            <datalist id="forgeer-type-presets">
+            <datalist id="sqlsketch-type-presets">
               <option v-for="t in SQL_DATA_TYPE_PRESETS" :key="t" :value="t" />
             </datalist>
           </label>

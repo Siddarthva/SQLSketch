@@ -1201,7 +1201,7 @@ export function compileSchemaToSql(
   const sourceMap: SqlSourceMapEntry[] = []
 
   if (includeComments) {
-    fullParts.push(`-- ForgeER Generated Schema: ${graph.name}`)
+    fullParts.push(`-- SQLSketch Generated Schema: ${graph.name}`)
     fullParts.push(`-- Dialect: ${dialect.toUpperCase()}`)
     fullParts.push('')
   }

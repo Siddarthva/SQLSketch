@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, ChevronDown, Database, Moon, Sparkles, Sun } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, ChevronDown, Database, Moon, Sun } from '@lucide/vue'
 import { Motion } from 'motion-v'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import ChapterBuildWalkthrough from '@/components/tutorial/ChapterBuildWalkthrough.vue'
@@ -105,7 +105,7 @@ onUnmounted(() => {
             <Database class="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <span class="text-sm font-bold tracking-tight">
-            ForgeER <span style="color: var(--accent-purple)"></span>
+            SQLSketch <span style="color: var(--accent-purple)"></span>
           </span>
         </div>
 
