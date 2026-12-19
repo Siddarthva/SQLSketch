@@ -578,7 +578,6 @@ function focusTableOnCanvas(entityId?: string) {
             color: activeExplainEntry ? 'var(--text-primary)' : 'var(--text-secondary)',
           }"
         >
-          <Sparkles class="h-3.5 w-3.5 shrink-0" style="color: var(--accent-purple)" aria-hidden="true" />
           <template v-if="activeExplainEntry">
             <span class="font-mono text-[10px] font-bold" style="color: var(--accent-blue)">
               L{{ activeExplainEntry.line }}

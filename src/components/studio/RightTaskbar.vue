@@ -48,7 +48,7 @@ function selectTab(tab: RightTaskbarTab) {
   <aside
     class="relative z-30 flex h-full shrink-0 border-l"
     style="
-      background-color: var(--bg-surface);
+      background-color: var(--bg-canvas);
       border-color: var(--border-hairline);
       color: var(--text-primary);
     "
@@ -142,7 +142,7 @@ function selectTab(tab: RightTaskbarTab) {
     <!-- Slim Far-Right Rail with Micro-Labels -->
     <nav
       class="flex w-14 flex-col items-center gap-1.5 py-2.5"
-      style="background-color: var(--bg-surface)"
+      style="background-color: var(--bg-canvas)"
       aria-label="Taskbar tabs"
     >
       <div v-for="tab in tabs" :key="tab.id" class="relative">
@@ -188,7 +188,7 @@ function selectTab(tab: RightTaskbarTab) {
           :style="{
             backgroundColor:
               store.constraintSummary.errorCount > 0 ? 'var(--accent-error)' : 'var(--accent-warning)',
-            color: '#060609',
+            color: '#000000',
           }"
         >
           {{ store.constraintSummary.errorCount + store.constraintSummary.warningCount }}

@@ -13,6 +13,7 @@ export function useStudioShortcuts(options?: { onFitView?: () => void }) {
   const store = useSchemaStore()
 
   function handleKeyDown(event: KeyboardEvent) {
+    if (store.activeView !== 'studio') return
     const mod = event.metaKey || event.ctrlKey
     const key = event.key.toLowerCase()
 
@@ -65,6 +66,65 @@ export function useStudioShortcuts(options?: { onFitView?: () => void }) {
     }
 
     if (isEditableTarget(event.target)) return
+
+    if (event.key === '/' && !mod && !event.altKey) {
+      event.preventDefault()
+      store.isCommandPaletteOpen = true
+      return
+    }
+
+    if (
+      event.key === 'Enter' &&
+      !mod &&
+      !event.altKey &&
+      store.selectedNodeIds.length === 1 &&
+      store.activeProject.entities.some((e) => e.id === store.selectedNodeIds[0])
+    ) {
+      event.preventDefault()
+      store.requestRenameEntity(store.selectedNodeIds[0])
+      return
+    }
+
+    if (
+      (event.key === 'ArrowLeft' ||
+        event.key === 'ArrowRight' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'ArrowDown') &&
+      !mod &&
+      !event.altKey &&
+      store.activeProject.entities.length > 0
+    ) {
+      event.preventDefault()
+      const entities = store.activeProject.entities
+      const currentEnt = entities.find((e) => e.id === store.selectedNodeIds[0]) ?? entities[0]
+      if (!store.selectedNodeIds.length) {
+        store.selectNode(currentEnt.id, false)
+        return
+      }
+      const candidates = entities.filter((e) => e.id !== currentEnt.id)
+      const inDir = candidates.filter((e) => {
+        if (event.key === 'ArrowRight') return e.position.x > currentEnt.position.x
+        if (event.key === 'ArrowLeft') return e.position.x < currentEnt.position.x
+        if (event.key === 'ArrowDown') return e.position.y > currentEnt.position.y
+        return e.position.y < currentEnt.position.y
+      })
+      const pool = inDir.length > 0 ? inDir : candidates
+      if (pool.length > 0) {
+        const sorted = pool.slice().sort((a, b) => {
+          const da = Math.hypot(
+            a.position.x - currentEnt.position.x,
+            a.position.y - currentEnt.position.y,
+          )
+          const db = Math.hypot(
+            b.position.x - currentEnt.position.x,
+            b.position.y - currentEnt.position.y,
+          )
+          return da - db
+        })
+        store.selectNode(sorted[0].id, false)
+      }
+      return
+    }
 
     if (mod && key === 'z') {
       event.preventDefault()

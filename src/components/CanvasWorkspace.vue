@@ -166,6 +166,7 @@ function closeAllPopovers() {
   contextMenuState.value.open = false
   dropConnectPopover.value.open = false
   store.closeEdgePopover()
+  store.closeContextMenu()
 }
 
 function getOtherEntityRects(excludeId: string): Rect[] {
@@ -566,7 +567,7 @@ const ariaLabelConfig = {
   'handle.ariaLabel': undefined as unknown as string,
 }
 
-const gridDotColor = computed(() => (store.theme === 'dark' ? '#16161F' : 'rgba(78, 78, 96, 0.22)'))
+const gridDotColor = computed(() => (store.theme === 'dark' ? '#111118' : 'rgba(78, 78, 96, 0.22)'))
 
 const zoomPercent = computed(() => Math.round((flowStore.transform[2] ?? 1) * 100))
 
@@ -710,6 +711,7 @@ const activeEdgePopover = computed(() => {
 <template>
   <div
     ref="canvasRootRef"
+    data-testid="canvas-root"
     class="relative h-full w-full"
     :class="[
       store.canvasInteractionMode === 'link' ? 'forge-link-active cursor-crosshair' : '',
@@ -790,9 +792,9 @@ const activeEdgePopover = computed(() => {
 
     <!-- Minimal Bottom-Left Zoom / Fit / Map Capsule -->
     <div
-      class="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0.5 rounded-full border px-1.5 py-1 backdrop-blur-md"
+      class="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0.5 rounded-full border px-1.5 py-1"
       style="
-        background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+        background-color: var(--bg-canvas);
         border-color: var(--border-hairline);
         box-shadow: var(--shadow-card);
       "
@@ -898,13 +900,21 @@ const activeEdgePopover = computed(() => {
       </div>
     </div>
 
-    <!-- Right-Click Canvas Context Menu -->
+    <!-- Right-Click Scoped Context Menu (canvas / table / column / edge) -->
     <CanvasContextMenu
-      :open="contextMenuState.open"
-      :screen-position="contextMenuState.screenPosition"
-      :flow-position="contextMenuState.flowPosition"
+      :open="contextMenuState.open || Boolean(store.contextMenuRequest)"
+      :screen-position="
+        store.contextMenuRequest
+          ? { x: store.contextMenuRequest.screenX, y: store.contextMenuRequest.screenY }
+          : contextMenuState.screenPosition
+      "
+      :flow-position="store.contextMenuRequest?.flowPosition ?? contextMenuState.flowPosition"
       :can-paste="Boolean(store.clipboardPayload)"
-      @close="contextMenuState.open = false"
+      :target-kind="store.contextMenuRequest?.targetKind ?? 'canvas'"
+      :entity-id="store.contextMenuRequest?.entityId"
+      :attribute-id="store.contextMenuRequest?.attributeId"
+      :relationship-id="store.contextMenuRequest?.relationshipId"
+      @close="contextMenuState.open = false; store.closeContextMenu()"
       @add-strong-table="(pos) => store.addEntity({ entityType: 'strong', position: pos })"
       @add-weak-table="(pos) => store.addEntity({ entityType: 'weak', position: pos })"
       @add-group="(pos) => store.addGroup({ position: pos })"
@@ -913,6 +923,41 @@ const activeEdgePopover = computed(() => {
       @auto-layout="() => store.runAutoLayout(store.layoutDirection)"
       @fit-view="() => fitView({ padding: 0.16 })"
     />
+
+    <!-- Plain-Language Undo Toast (live region) -->
+    <div
+      v-if="store.undoToast"
+      class="fixed bottom-14 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium shadow-lg"
+      role="status"
+      aria-live="polite"
+      data-testid="undo-toast"
+      style="
+        background-color: var(--bg-surface);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-elevated);
+      "
+    >
+      <span>{{ store.undoToast.message }}</span>
+      <button
+        v-if="store.undoToast.canUndo"
+        type="button"
+        class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+        style="background-color: var(--accent-primary); color: var(--accent-primary-fg)"
+        data-testid="undo-toast-btn"
+        @click="store.undo(); store.dismissUndoToast()"
+      >
+        Undo
+      </button>
+      <button
+        type="button"
+        class="flex h-5 w-5 items-center justify-center rounded-full hover:bg-[var(--bg-hover)]"
+        aria-label="Dismiss notification"
+        @click="store.dismissUndoToast()"
+      >
+        <X class="h-3 w-3" aria-hidden="true" />
+      </button>
+    </div>
 
     <!-- Blank Canvas Dismissible Onboarding Card -->
     <div
@@ -928,7 +973,7 @@ const activeEdgePopover = computed(() => {
     >
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-blue)">
-          <Sparkles class="h-4 w-4" aria-hidden="true" />
+          
           <span>Start from a blank canvas</span>
         </div>
         <button
@@ -962,6 +1007,16 @@ const activeEdgePopover = computed(() => {
         >
           <Layers class="h-3.5 w-3.5" aria-hidden="true" />
           <span>Browse Templates</span>
+        </button>
+        <button
+          type="button"
+          class="pointer-events-auto flex w-full items-center justify-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+          style="color: var(--accent-purple)"
+          data-testid="blank-open-tutorial-btn"
+          @click="store.openTutorial()"
+        >
+          <Sparkles class="h-3 w-3" aria-hidden="true" />
+          <span>Open Interactive Tutorial</span>
         </button>
       </div>
     </div>

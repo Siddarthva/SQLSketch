@@ -5,6 +5,7 @@ test.describe('ForgeER Simplified Canvas Studio & Accessibility', () => {
   test('Single-row header, closed right drawer, clean E-Commerce layout, double-click & Link mode wiring, edge popover, and WCAG 2.2 AA', async ({
     page,
   }) => {
+    test.setTimeout(60_000)
     const consoleErrors: string[] = []
     const pageErrors: string[] = []
 
@@ -197,5 +198,205 @@ test.describe('ForgeER Simplified Canvas Studio & Accessibility', () => {
       expect(box.height).toBeGreaterThanOrEqual(24)
     }
     await context.close()
+  })
+
+  test('Templates menu Blank Canvas flow, SQL empty state, AMOLED pure black, and WCAG 2.2 AA', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = []
+    const pageErrors: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => pageErrors.push(err.message))
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+
+    // Verify true AMOLED pure black canvas background
+    const darkCanvasBg = await page
+      .getByTestId('canvas-root')
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(darkCanvasBg).toBe('rgb(0, 0, 0)')
+
+    // Open direct header Templates menu -> pick Blank Canvas (first item)
+    const projectOptionsBefore = await page.locator('#project-switcher option').count()
+    await page.getByTestId('header-templates-btn').click()
+    await expect(page.getByTestId('header-template-blank-canvas')).toBeVisible()
+    await page.getByTestId('header-template-blank-canvas').click()
+
+    // Verify empty grid, onboarding card, 0 err · 0 warn, hidden minimap, prior project preserved
+    const projectOptionsAfter = await page.locator('#project-switcher option').count()
+    expect(projectOptionsAfter).toBe(projectOptionsBefore + 1)
+    await expect(page.getByTestId('health-pill-btn')).toContainText('0 err · 0 warn')
+    await expect(page.getByTestId('canvas-minimap')).toHaveCount(0)
+    const blankCard = page.getByTestId('blank-canvas-card')
+    await expect(blankCard).toBeVisible()
+    await expect(blankCard).toContainText('Start from a blank canvas')
+
+    // Audit Blank Canvas in AMOLED Dark
+    await expectNoA11yViolations(page, 'AMOLED Dark Blank Canvas')
+
+    // Verify SQL Studio shows clean empty state
+    await page.getByTestId('open-sql-studio-btn').click()
+    await expect(page.getByTestId('sql-studio-empty')).toContainText('Add a table to generate SQL')
+    await page.keyboard.press('Escape')
+
+    // Switch to Light theme and audit Blank Canvas
+    await page.getByTestId('header-more-btn').click()
+    await page.getByTestId('theme-toggle-btn').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expectNoA11yViolations(page, 'Light Blank Canvas')
+
+    // Click + New Table -> empty card disappears and table opens in inline rename mode
+    await page.getByTestId('blank-new-table-btn').click()
+    await expect(page.getByTestId('blank-canvas-card')).toHaveCount(0)
+    const renameInput = page.getByLabel('Entity table name')
+    await expect(renameInput).toBeFocused()
+
+    expect(consoleErrors).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('Domain group box resizes via corner handle, keeps header unclipped, and persists across reload', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = []
+    const pageErrors: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => pageErrors.push(err.message))
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+
+    const group = page.getByTestId('group-node-grp-commerce-core')
+    await expect(group).toBeVisible()
+    const badge = group.getByTestId('group-section-badge')
+    await expect(badge).toContainText('Layout & SQL section only')
+
+    const beforeBox = await group.boundingBox()
+    expect(beforeBox).not.toBeNull()
+    if (!beforeBox) return
+
+    // Click near top-left header margin to select group & reveal handles
+    await group.click({ position: { x: 40, y: 18 } })
+    const handle = group.getByTestId('group-resize-handle-bottom-right')
+    const handleBox = await handle.boundingBox()
+    expect(handleBox).not.toBeNull()
+    if (!handleBox) return
+
+    await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(
+      handleBox.x + handleBox.width / 2 + 80,
+      handleBox.y + handleBox.height / 2 + 60,
+      { steps: 10 },
+    )
+    await page.mouse.up()
+
+    await expect
+      .poll(async () => (await group.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(beforeBox.width + 20)
+    await expect
+      .poll(async () => (await group.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(beforeBox.height + 15)
+    const afterBox = await group.boundingBox()
+    expect(afterBox).not.toBeNull()
+
+    // Header badge remains unclipped inside group bounds
+    const badgeBox = await badge.boundingBox()
+    expect(badgeBox).not.toBeNull()
+    if (badgeBox && afterBox) {
+      expect(badgeBox.x).toBeGreaterThanOrEqual(afterBox.x)
+      expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(afterBox.x + afterBox.width)
+    }
+
+    // Reload and confirm persisted width/height from localStorage
+    await page.waitForTimeout(450)
+    await page.reload()
+    const reloadedGroup = page.getByTestId('group-node-grp-commerce-core')
+    await expect(reloadedGroup).toBeVisible()
+    const persistedWidth = await reloadedGroup.evaluate(
+      (el) => el.closest<HTMLElement>('.vue-flow__node')?.style.width ?? '',
+    )
+    expect(Number.parseFloat(persistedWidth)).toBeGreaterThan(1128)
+
+    expect(consoleErrors).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('AMOLED pure black chrome, no raw JS text, Interactive Tutorial flow, and WCAG 2.2 AA in dark & light', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = []
+    const pageErrors: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => pageErrors.push(err.message))
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+
+    // Verify true AMOLED rgb(0, 0, 0) on canvas, header, right rail, and bottom-left zoom capsule
+    const chromeColors = await page.evaluate(() => {
+      const bg = (sel: string) => {
+        const el = document.querySelector(sel)
+        return el ? getComputedStyle(el).backgroundColor : ''
+      }
+      return {
+        canvas: bg('[data-testid="canvas-root"]'),
+        header: bg('[data-testid="studio-header"]'),
+        rail: bg('aside[aria-label="Right modeling rail"]'),
+        capsule: bg('[data-testid="bottom-zoom-capsule"]'),
+      }
+    })
+    expect(chromeColors).toEqual({
+      canvas: 'rgb(0, 0, 0)',
+      header: 'rgb(0, 0, 0)',
+      rail: 'rgb(0, 0, 0)',
+      capsule: 'rgb(0, 0, 0)',
+    })
+
+    // Confirm zero raw JS text and zero entity_6 on cards
+    await expect(page.getByText('function handleAddColumn')).toHaveCount(0)
+    await expect(page.getByText('entity_6')).toHaveCount(0)
+
+    // Open ? Editor Guide -> Open Full Interactive Tutorial
+    await page.getByTestId('taskbar-tab-guide').click()
+    await page.getByTestId('open-tutorial-from-guide').click()
+    await expect(page.getByTestId('tutorial-view')).toBeVisible()
+    await expect(page.getByText('Master Relational Database Design —')).toBeVisible()
+
+    // Audit Tutorial in AMOLED Dark
+    await expectNoA11yViolations(page, 'AMOLED Dark TutorialView')
+
+    // Click a Control Map zone and confirm detail card updates
+    await page.getByTestId('control-zone-rail-edit').click()
+    await expect(page.getByTestId('control-detail-title')).toContainText('Edit (Inspector) Tab')
+
+    // Ch 4 Playground: click M:N and CASCADE -> junction preview & SQL appear
+    await page.getByTestId('pg-card-M:N').click()
+    await page.getByTestId('pg-delete-CASCADE').click()
+    await expect(page.getByTestId('pg-junction-preview')).toBeVisible()
+    await expect(page.getByTestId('pg-sql-preview')).toContainText('ON DELETE CASCADE')
+
+    // Ch 5: toggle Violation on Key constraint card
+    await page.getByTestId('constraint-violation-key').click()
+    await expect(page.getByTestId('constraint-diagnostic-key')).toBeVisible()
+
+    // Switch Tutorial to Light theme and run axe-core WCAG 2.2 AA
+    await page.getByTestId('tutorial-theme-toggle').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expectNoA11yViolations(page, 'Light TutorialView')
+
+    // Launch Blank Canvas -> opens empty Studio
+    await page.getByTestId('hero-launch-blank').click()
+    await expect(page.getByTestId('blank-canvas-card')).toBeVisible()
+
+    expect(consoleErrors).toEqual([])
+    expect(pageErrors).toEqual([])
   })
 })

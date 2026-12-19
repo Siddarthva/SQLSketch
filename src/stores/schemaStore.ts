@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { computeAutoLayout, type LayoutDirection, type LayoutResult } from '@/core/autoLayout'
 import { copySelectedSubgraph, pasteSubgraph, type SchemaClipboardPayload } from '@/core/clipboard'
+import { parseColumnShorthand } from '@/core/columnShorthand'
 import { type ConstraintSummary, validateSchemaConstraints } from '@/core/constraintEngine'
 import {
   clampGroupResizeRect,
@@ -40,6 +41,7 @@ import {
   type ThemeMode,
   type WorkspaceState,
 } from '@/core/types/schema'
+import { runViewTransition } from '@/utils/viewTransition'
 
 export const WORKSPACE_STORAGE_KEY = 'forgeer.workspace.v2'
 const MAX_HISTORY = 50
@@ -49,6 +51,23 @@ export type RightTaskbarTab = 'add' | 'inspector' | 'explorer' | 'validation' | 
 
 export type CanvasToolMode = 'select' | 'ent' | 'went' | 'group' | 'note' | 'del'
 export type CanvasInteractionMode = 'move' | 'select' | 'link'
+export type AppViewMode = 'studio' | 'tutorial'
+
+export interface UndoToastState {
+  id: number
+  message: string
+  canUndo: boolean
+}
+
+export interface ContextMenuRequest {
+  targetKind: 'canvas' | 'table' | 'column' | 'edge'
+  screenX: number
+  screenY: number
+  flowPosition: Position
+  entityId?: string
+  attributeId?: string
+  relationshipId?: string
+}
 
 interface HistoryBucket {
   undo: SchemaGraph[]
@@ -179,6 +198,7 @@ export const useSchemaStore = defineStore('schema', () => {
   const isCommandPaletteOpen = ref(false)
   const isTemplateGalleryOpen = ref(false)
   const isSqlStudioOpen = ref(false)
+  const activeView = ref<AppViewMode>('studio')
   const activeTool = ref<CanvasToolMode>('select')
   const canvasInteractionMode = ref<CanvasInteractionMode>('move')
   const pendingLinkSourceId = ref<string | null>(null)
@@ -187,6 +207,11 @@ export const useSchemaStore = defineStore('schema', () => {
   const connectionHoverEntityId = ref<string | null>(null)
   const shortcutHintDismissed = ref(false)
   const newlyCreatedEntityId = ref<string | null>(null)
+  const renameRequestEntityId = ref<string | null>(null)
+  const undoToast = ref<UndoToastState | null>(null)
+  const contextMenuRequest = ref<ContextMenuRequest | null>(null)
+  let undoToastTimer: ReturnType<typeof setTimeout> | null = null
+  let undoToastSeq = 0
   const highlightedEntityId = ref<string | null>(null)
   const highlightedColumnId = ref<string | null>(null)
   const highlightedRelationshipId = ref<string | null>(null)
@@ -343,6 +368,60 @@ export const useSchemaStore = defineStore('schema', () => {
     replaceActiveProject(next)
     clearSelection()
     return true
+  }
+
+  function showUndoToast(message: string, canUndo = true) {
+    undoToastSeq += 1
+    undoToast.value = { id: undoToastSeq, message, canUndo }
+    if (undoToastTimer) clearTimeout(undoToastTimer)
+    undoToastTimer = setTimeout(() => {
+      undoToast.value = null
+      undoToastTimer = null
+    }, 6000)
+  }
+
+  function dismissUndoToast() {
+    undoToast.value = null
+    if (undoToastTimer) {
+      clearTimeout(undoToastTimer)
+      undoToastTimer = null
+    }
+  }
+
+  function requestRenameEntity(entityId: string) {
+    renameRequestEntityId.value = entityId
+  }
+
+  function clearRenameRequest() {
+    renameRequestEntityId.value = null
+  }
+
+  function openContextMenu(req: ContextMenuRequest) {
+    contextMenuRequest.value = req
+  }
+
+  function closeContextMenu() {
+    contextMenuRequest.value = null
+  }
+
+  function openTutorial() {
+    runViewTransition(() => {
+      activeView.value = 'tutorial'
+      isRightTaskbarOpen.value = false
+      isCommandPaletteOpen.value = false
+      isTemplateGalleryOpen.value = false
+      isSqlStudioOpen.value = false
+      activeEdgePopoverId.value = null
+    })
+  }
+
+  function openStudio(templateId?: StarterTemplateId | 'blank') {
+    runViewTransition(() => {
+      if (templateId) {
+        applyTemplateToNewProject(templateId)
+      }
+      activeView.value = 'studio'
+    })
   }
 
   function clearSelection() {
@@ -583,7 +662,9 @@ export const useSchemaStore = defineStore('schema', () => {
       return trimmed
     }
     let counter = 2
-    while (projects.value.some((p) => p.name.toLowerCase() === `${trimmed} ${counter}`.toLowerCase())) {
+    while (
+      projects.value.some((p) => p.name.toLowerCase() === `${trimmed} ${counter}`.toLowerCase())
+    ) {
       counter += 1
     }
     return `${trimmed} ${counter}`
@@ -760,7 +841,7 @@ export const useSchemaStore = defineStore('schema', () => {
     touchActiveProject()
   }
 
-  function duplicateEntity(entityId: string): EntityDef | null {
+  function duplicateEntity(entityId: string, openInspector = false): EntityDef | null {
     const current = activeProject.value
     const source = current.entities.find((e) => e.id === entityId)
     if (!source) return null
@@ -797,7 +878,7 @@ export const useSchemaStore = defineStore('schema', () => {
 
     logChange('entity-add', newEntId, `Duplicated "${source.name}" as "${clonedEnt.name}"`)
     touchActiveProject()
-    selectNode(newEntId, true)
+    selectNode(newEntId, openInspector)
     return clonedEnt
   }
 
@@ -812,6 +893,94 @@ export const useSchemaStore = defineStore('schema', () => {
         (r) => r.sourceEntityId === entityId || r.targetEntityId === entityId,
       ),
     }
+  }
+
+  function addColumnFromShorthand(entityId: string, raw: string): AttributeDef | null {
+    const parsed = parseColumnShorthand(raw)
+    if (!parsed) return null
+    const entity = activeProject.value.entities.find((e) => e.id === entityId)
+    if (!entity) return null
+    recordSnapshot()
+    const existing = activeProject.value.attributes.filter((a) => a.entityId === entityId)
+    const maxOrder = existing.reduce((acc, item) => Math.max(acc, item.order), -1)
+    const attr = normalizeAttribute(
+      {
+        id: generateId('attr'),
+        entityId,
+        kind: 'simple',
+        name: parsed.name,
+        dataType: parsed.dataType,
+        isPrimaryKey: parsed.isPrimaryKey,
+        isUnique: parsed.isUnique,
+        isNullable: parsed.isNullable,
+        isAutoIncrement: parsed.isAutoIncrement,
+      },
+      maxOrder + 1,
+    )
+    activeProject.value.attributes.push(attr)
+    if (parsed.isIndexed) {
+      entity.secondaryIndexes = [
+        ...(entity.secondaryIndexes ?? []),
+        {
+          id: generateId('idx'),
+          name: `idx_${entity.name}_${attr.name}`,
+          columnIds: [attr.id],
+          isUnique: parsed.isUnique,
+        },
+      ]
+    }
+    logChange('attribute-add', attr.id, `Added column ${entity.name}.${attr.name}`)
+    touchActiveProject()
+    return attr
+  }
+
+  function duplicateAttribute(attrId: string): AttributeDef | null {
+    const source = activeProject.value.attributes.find((a) => a.id === attrId)
+    if (!source) return null
+    recordSnapshot()
+    const siblings = activeProject.value.attributes.filter((a) => a.entityId === source.entityId)
+    const clone = normalizeAttribute(
+      {
+        ...JSON.parse(JSON.stringify(source)),
+        id: generateId('attr'),
+        name: `${source.name}_copy`,
+        isPrimaryKey: false,
+        isAutoIncrement: false,
+        isUnique: false,
+      },
+      source.order + 1,
+    )
+    for (const s of siblings) {
+      if (s.order > source.order) s.order += 1
+    }
+    activeProject.value.attributes.push(clone)
+    logChange('attribute-add', clone.id, `Duplicated column "${source.name}"`)
+    touchActiveProject()
+    return clone
+  }
+
+  function toggleAttributeIndex(entityId: string, attrId: string) {
+    const entity = activeProject.value.entities.find((e) => e.id === entityId)
+    const attr = activeProject.value.attributes.find((a) => a.id === attrId)
+    if (!entity || !attr) return
+    recordSnapshot()
+    const existing = (entity.secondaryIndexes ?? []).find(
+      (idx) => idx.columnIds.length === 1 && idx.columnIds[0] === attrId,
+    )
+    if (existing) {
+      entity.secondaryIndexes = entity.secondaryIndexes.filter((idx) => idx.id !== existing.id)
+    } else {
+      entity.secondaryIndexes = [
+        ...(entity.secondaryIndexes ?? []),
+        {
+          id: generateId('idx'),
+          name: `idx_${entity.name}_${attr.name}`,
+          columnIds: [attr.id],
+          isUnique: attr.isUnique,
+        },
+      ]
+    }
+    touchActiveProject()
   }
 
   function addAttribute(
@@ -1423,10 +1592,7 @@ export const useSchemaStore = defineStore('schema', () => {
     }
 
     const bucket = ensureHistoryBucket(current.id)
-    bucket.undo = [
-      ...bucket.undo.slice(-(MAX_HISTORY - 1)),
-      preSnapshot ?? cloneGraph(current),
-    ]
+    bucket.undo = [...bucket.undo.slice(-(MAX_HISTORY - 1)), preSnapshot ?? cloneGraph(current)]
     bucket.redo = []
     group.position = { x: clamped.x, y: clamped.y }
     group.width = clamped.width
@@ -1703,6 +1869,24 @@ export const useSchemaStore = defineStore('schema', () => {
 
     clearSelection()
     touchActiveProject()
+
+    const parts: string[] = []
+    if (removedEntities.size > 0) {
+      parts.push(`${removedEntities.size} table${removedEntities.size === 1 ? '' : 's'}`)
+    }
+    if (removedRels.size > 0) {
+      parts.push(`${removedRels.size} relationship${removedRels.size === 1 ? '' : 's'}`)
+    }
+    if (removedAttributes.size > 0 && removedEntities.size === 0) {
+      parts.push(`${removedAttributes.size} column${removedAttributes.size === 1 ? '' : 's'}`)
+    }
+    if (removedGroups.size > 0) {
+      parts.push(`${removedGroups.size} group${removedGroups.size === 1 ? '' : 's'}`)
+    }
+    if (removedNotes.size > 0) {
+      parts.push(`${removedNotes.size} note${removedNotes.size === 1 ? '' : 's'}`)
+    }
+    showUndoToast(`Deleted ${parts.join(' and ') || 'selection'}`, true)
   }
 
   function applyLayoutResult(result: LayoutResult) {
@@ -1745,6 +1929,15 @@ export const useSchemaStore = defineStore('schema', () => {
     autosaveStatus,
     lastSavedAt,
     newlyCreatedEntityId,
+    renameRequestEntityId,
+    undoToast,
+    contextMenuRequest,
+    showUndoToast,
+    dismissUndoToast,
+    requestRenameEntity,
+    clearRenameRequest,
+    openContextMenu,
+    closeContextMenu,
     selectedNodeIds,
     selectedEdgeIds,
     selectedAttributeId,
@@ -1756,6 +1949,9 @@ export const useSchemaStore = defineStore('schema', () => {
     isCommandPaletteOpen,
     isTemplateGalleryOpen,
     isSqlStudioOpen,
+    activeView,
+    openTutorial,
+    openStudio,
     activeTool,
     canvasInteractionMode,
     pendingLinkSourceId,
@@ -1811,6 +2007,9 @@ export const useSchemaStore = defineStore('schema', () => {
     duplicateEntity,
     getEntityDeletionImpact,
     addAttribute,
+    addColumnFromShorthand,
+    duplicateAttribute,
+    toggleAttributeIndex,
     updateAttribute,
     reorderAttribute,
     reorderAttributeToIndex,

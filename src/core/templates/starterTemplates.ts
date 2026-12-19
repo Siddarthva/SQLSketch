@@ -1925,7 +1925,10 @@ export const STARTER_TEMPLATES: StarterTemplateMeta[] = [
   },
 ]
 
-export function getStarterTemplate(id: StarterTemplateId | 'blank', projectId?: string): SchemaGraph {
+export function getStarterTemplate(
+  id: StarterTemplateId | 'blank',
+  projectId?: string,
+): SchemaGraph {
   const normalizedId = id === 'blank' ? 'blank-canvas' : id
   const found = STARTER_TEMPLATES.find((t) => t.id === normalizedId) ?? STARTER_TEMPLATES[1]
   return found.build(projectId)

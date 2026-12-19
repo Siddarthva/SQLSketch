@@ -9,7 +9,7 @@ describe('diagramExport', () => {
     const lightSvg = buildDiagramSvg(ecom, 'light')
 
     expect(darkSvg).toContain('<svg ')
-    expect(darkSvg).toContain('#060609')
+    expect(darkSvg).toContain('#000000')
     expect(darkSvg).toContain('customer')
     expect(darkSvg).toContain('order_item')
 

@@ -360,7 +360,6 @@ function updateAttrEnumText(attr: AttributeDef, raw: string) {
               style="background-color: var(--accent-primary); color: var(--accent-primary-fg)"
               @click="store.promoteCandidateKeyToPrimary(selectedEntity.id, [col.id])"
             >
-              <Sparkles class="h-2.5 w-2.5" aria-hidden="true" />
               Promote to PK
             </button>
           </div>

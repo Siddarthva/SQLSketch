@@ -7,6 +7,7 @@ import {
   Database,
   Eye,
   FolderPlus,
+  GraduationCap,
   Hand,
   HelpCircle,
   ImageDown,
@@ -126,7 +127,7 @@ onUnmounted(() => {
   <header
     class="relative z-40 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3"
     style="
-      background-color: var(--bg-surface);
+      background-color: var(--bg-canvas);
       border-color: var(--border-hairline);
       color: var(--text-primary);
     "
@@ -624,6 +625,17 @@ onUnmounted(() => {
             <Sun v-if="store.theme === 'dark'" class="h-3.5 w-3.5" aria-hidden="true" />
             <Moon v-else class="h-3.5 w-3.5" aria-hidden="true" />
             <span>{{ store.theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme' }}</span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+            data-testid="menu-open-tutorial"
+            @click="isMoreMenuOpen = false; store.openTutorial()"
+          >
+            <GraduationCap class="h-3.5 w-3.5" style="color: var(--accent-purple)" aria-hidden="true" />
+            <span>Tutorial / Learn</span>
           </button>
 
           <button

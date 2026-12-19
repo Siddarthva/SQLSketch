@@ -1,9 +1,32 @@
 <script setup lang="ts">
-import { AlertTriangle, CheckCircle2, Layers, Link2, Table2 } from '@lucide/vue'
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Layers,
+  Link2,
+  Sparkles,
+  Table2,
+} from '@lucide/vue'
+import { useSchemaStore } from '@/stores/schemaStore'
+
+const store = useSchemaStore()
 </script>
 
 <template>
   <div class="space-y-4 text-xs leading-relaxed" data-testid="editor-guide-panel">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition-opacity hover:opacity-95"
+      style="background-color: var(--cta-bg); color: var(--cta-fg)"
+      data-testid="open-tutorial-from-guide"
+      @click="store.openTutorial()"
+    >
+      <span class="flex items-center gap-2">
+        <span>Open Full Interactive Tutorial</span>
+      </span>
+      <ArrowRight class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+    </button>
     <section
       class="rounded-xl border p-3"
       style="background-color: var(--bg-elevated); border-color: var(--border-hairline)"

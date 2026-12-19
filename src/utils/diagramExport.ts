@@ -27,12 +27,12 @@ export function buildDiagramSvg(graph: SchemaGraph, theme: ThemeMode): string {
   const { nodes, edges } = projectSchemaToFlow(graph)
   const isDark = theme === 'dark'
   const palette = {
-    bg: isDark ? '#060609' : '#FAFAFC',
-    surface: isDark ? '#0D0D12' : '#FFFFFF',
-    elevated: isDark ? '#14141C' : '#F1F1F6',
-    border: isDark ? '#23232F' : '#E2E2EC',
-    text: isDark ? '#F4F4F8' : '#111118',
-    muted: isDark ? '#A6A6BA' : '#4E4E60',
+    bg: isDark ? '#000000' : '#FAFAFC',
+    surface: isDark ? '#030306' : '#FFFFFF',
+    elevated: isDark ? '#09090F' : '#F1F1F6',
+    border: isDark ? '#171722' : '#E2E2EC',
+    text: isDark ? '#F5F5FA' : '#111118',
+    muted: isDark ? '#A4A4BA' : '#4E4E60',
     blue: isDark ? '#38BDF8' : '#1D4ED8',
     purple: isDark ? '#A855F7' : '#6D28D9',
   }

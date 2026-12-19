@@ -124,4 +124,66 @@ describe('useSchemaStore', () => {
     expect(restored.snapToGrid).toBe(false)
     expect(restored.activeProject.dialect).toBe('sqlite')
   })
+
+  it('uniquifies blank canvas projects, clears stale selection, and supports undoable clearCurrentCanvas', () => {
+    const store = useSchemaStore()
+    const originalId = store.activeProject.id
+    store.selectNode('ent-customer', true)
+    expect(store.isRightTaskbarOpen).toBe(true)
+
+    const b1 = store.applyTemplateToNewProject('blank-canvas')
+    expect(b1.name).toBe('Untitled Schema')
+    expect(b1.entities).toHaveLength(0)
+    expect(store.selectedNodeIds).toHaveLength(0)
+    expect(store.isRightTaskbarOpen).toBe(false)
+    expect(store.projects.some((p) => p.id === originalId)).toBe(true)
+
+    const b2 = store.applyTemplateToNewProject('blank-canvas')
+    expect(b2.name).toBe('Untitled Schema 2')
+
+    store.switchProject(originalId)
+    expect(store.activeProject.entities.length).toBeGreaterThan(0)
+    const countBeforeClear = store.activeProject.entities.length
+    store.clearCurrentCanvas()
+    expect(store.activeProject.entities).toHaveLength(0)
+    expect(store.undo()).toBe(true)
+    expect(store.activeProject.entities).toHaveLength(countBeforeClear)
+  })
+
+  it('records one undo snapshot on group resizeEnd, clamps to enclosed cards, and persists dimensions', () => {
+    const store = useSchemaStore()
+    const group = store.activeProject.groups[0]
+    expect(group).toBeDefined()
+    const initialW = group.width
+    const initialH = group.height
+
+    store.beginGroupResize(group.id)
+    expect(store.resizingGroupId).toBe(group.id)
+    const committed = store.commitGroupResize(group.id, {
+      x: group.position.x,
+      y: group.position.y,
+      width: initialW + 120,
+      height: initialH + 80,
+    })
+    expect(store.resizingGroupId).toBeNull()
+    expect(committed?.width).toBe(initialW + 120)
+    expect(committed?.height).toBe(initialH + 80)
+
+    // Attempting to shrink smaller than enclosed tables clamps safely
+    const shrunk = store.updateGroupDimensions(group.id, { width: 100, height: 80 })
+    expect(shrunk?.width).toBeGreaterThan(240)
+    expect(shrunk?.height).toBeGreaterThan(160)
+
+    store.persistNow()
+    const savedWidth = store.activeProject.groups[0].width
+    setActivePinia(createPinia())
+    const restored = useSchemaStore()
+    expect(restored.activeProject.groups[0].width).toBe(savedWidth)
+
+    // Undo reverts numeric shrink and then entire drag resize in one step each
+    expect(store.undo()).toBe(true)
+    expect(store.activeProject.groups[0].width).toBe(initialW + 120)
+    expect(store.undo()).toBe(true)
+    expect(store.activeProject.groups[0].width).toBe(initialW)
+  })
 })

@@ -160,6 +160,15 @@ function handleEdgeValidationClick(event: MouseEvent) {
         }"
         :title="`${data.sourceEntityName} → ${data.targetEntityName} (${data.relationship.cardinality})`"
         @click="handlePillClick"
+        @contextmenu.prevent.stop="
+          store.openContextMenu({
+            targetKind: 'edge',
+            screenX: $event.clientX,
+            screenY: $event.clientY,
+            flowPosition: pillPos,
+            relationshipId: data.relationship.id,
+          })
+        "
       >
         <span :style="{ color: strokeColor }">{{ data.relationship.cardinality }}</span>
         <span class="text-[10.5px] font-medium" style="color: var(--text-primary)">

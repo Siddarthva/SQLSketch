@@ -15,6 +15,7 @@ const SqlStudioDrawer = defineAsyncComponent(
 const TemplateGalleryModal = defineAsyncComponent(
   () => import('@/components/studio/TemplateGalleryModal.vue'),
 )
+const TutorialView = defineAsyncComponent(() => import('@/views/TutorialView.vue'))
 
 const store = useSchemaStore()
 const isAboutOpen = ref(false)
@@ -41,7 +42,8 @@ watch(
 
 <template>
   <MotionConfig reduced-motion="user">
-    <div class="flex h-screen w-screen flex-col overflow-hidden">
+    <TutorialView v-if="store.activeView === 'tutorial'" />
+    <div v-else class="flex h-screen w-screen flex-col overflow-hidden">
       <StudioHeader
         @open-about="isAboutOpen = true"
         @fit-view="handleFitView"

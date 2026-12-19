@@ -320,7 +320,7 @@ export function projectSchemaToFlow(
       style: {
         width: `${grp.width}px`,
         height: `${grp.height}px`,
-        zIndex: -10,
+        zIndex: selectedNodes.has(grp.id) ? 5 : -10,
       },
       data: {
         kind: 'group',

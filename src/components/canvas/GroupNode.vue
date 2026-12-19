@@ -3,7 +3,7 @@ import {
   NodeResizeControl,
   ResizeControlVariant,
   type ResizeDragEvent,
-  type ResizeParamsWithDirection,
+  type ResizeParams,
   type ShouldResize,
 } from '@xyflow/vue'
 import { computed } from 'vue'
@@ -32,11 +32,7 @@ const HANDLE_POSITIONS = [
 ] as const
 
 const minBounds = computed(() =>
-  computeGroupMinimumBounds(
-    props.id,
-    store.activeProject.entities,
-    store.activeProject.attributes,
-  ),
+  computeGroupMinimumBounds(props.id, store.activeProject.entities, store.activeProject.attributes),
 )
 
 const shouldAllowResize: ShouldResize = (_event, params) => {
@@ -57,7 +53,7 @@ function handleResizeStart() {
   store.beginGroupResize(props.id)
 }
 
-function handleResizeEnd(payload: { event: ResizeDragEvent; params: ResizeParamsWithDirection }) {
+function handleResizeEnd(payload: { event: ResizeDragEvent; params: ResizeParams }) {
   const { params } = payload
   store.commitGroupResize(props.id, {
     x: params.x,

@@ -10,15 +10,15 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg-canvas: #000000;
-  --bg-group: rgba(4, 4, 6, 0.8);
-  --bg-surface: #050508;
-  --bg-elevated: #0a0a10;
-  --bg-hover: #11111a;
-  --border-hairline: #1a1a24;
-  --border-strong: #2a2a38;
+  --bg-group: #000000;
+  --bg-surface: #030306;
+  --bg-elevated: #09090f;
+  --bg-hover: #0c0c12;
+  --border-hairline: #171722;
+  --border-strong: #262636;
   --text-primary: #f5f5fa;
-  --text-secondary: #a0a0b6;
-  --text-muted: #84849c;
+  --text-secondary: #a4a4ba;
+  --text-muted: #87879e;
 
   /* Surgical Neon Blue & Neon Purple Accents */
   --neon-blue: #38bdf8;
@@ -49,9 +49,9 @@
   --warning: #fbbf24;
   --warning-bg: rgba(251, 191, 36, 0.14);
 
-  --grid-dot: #16161f;
-  --shadow-card: 0 0 0 1px rgba(26, 26, 36, 0.9);
-  --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.85);
+  --grid-dot: #111118;
+  --shadow-card: 0 0 0 1px rgba(23, 23, 34, 0.9);
+  --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.88);
 }
 
 [data-theme="light"] {
